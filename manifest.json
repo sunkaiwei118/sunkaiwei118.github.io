@@ -1,0 +1,1 @@
+{"name": "送水记账本", "short_name": "送水记账", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#0b3a6f", "icons": [{"src": "icon180.png", "sizes": "180x180", "type": "image/png"}, {"src": "icon512.png", "sizes": "512x512", "type": "image/png"}]}

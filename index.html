@@ -272,8 +272,11 @@ body[data-t] header{align-items:center}body[data-t] #lknow{background:rgba(16,86
 #t0 details{padding:5px 11px}#t0 details summary{font-size:14px}
 #t0 #fbcw,#t0 #fdepw{display:inline-block;vertical-align:top;width:calc(50% - 4px);box-sizing:border-box}#t0 #fbcw{margin-right:4px}#t0 #fbcw[open],#t0 #fdepw[open]{width:100%;margin-right:0}
 #t0 #fbcw summary,#t0 #fdepw summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body[data-t='0'] header{padding-top:10px;padding-bottom:12px}
+body[data-t='0'] header{padding-top:calc(9px + var(--sbh,0px));padding-bottom:10px}
 header{justify-content:center;position:relative}#lknow{position:absolute;right:16px;top:50%;margin-top:calc(var(--sbh,0px)/2 - 17px);margin-left:0}
+#t0 .svrow{display:flex;gap:8px;align-items:stretch}#t0 .svrow .btn{margin-top:9px}#t0 .svrow .btn:first-child{flex:1.7}#t0 .svrow .btn.g{flex:1;min-height:46px;padding:4px 6px;font-size:15px;line-height:1.2}#t0 .svrow small{display:block;font-size:11px;font-weight:600;opacity:.75}
+#t0 #fgrp{padding:2px 8px!important}#t0 #fgrp .chip{min-height:28px!important}
+#t0 #tkhint:empty{display:none}
 </style></head><body data-t="0">
 <header><i class="hi"></i><span id="ttl">记一笔</span><button id="lknow" onclick="lockNow()" title="隐藏数据"><span class="lk1">🔒</span><span class="lk2">🔑</span></button></header>
 <div id="orbs"><i></i><i></i><i></i></div>
@@ -289,8 +292,7 @@ header{justify-content:center;position:relative}#lknow{position:absolute;right:1
  <label>付款</label><div class="chips" id="fpay"></div><div id="tkhint" class="sub" style="color:#d35400;margin-top:4px"></div>
  <div class="row" style="align-items:flex-end"><div style="flex:1"><label>收回空桶</label><input type="number" id="fback" inputmode="numeric" placeholder="0" oninput="backT=1"></div><div style="flex:1.4"><label style="display:flex;align-items:center;justify-content:space-between">备注<button type="button" class="newchip" onclick="addNewTag()">＋新客户</button></label><input id="fnote"></div></div>
  <div id="fwk"></div><details id="fbcw" style="display:none"><summary>补了差价？点开</summary><label>补差价（收的现金，算营业额）</label><input type="number" id="fbc" inputmode="decimal" placeholder="0"></details><details id="fdepw"><summary>押桶（新客户）</summary><label>押桶（每个 ¥<span id="fdepp"></span>，不算营业额）</label><input type="number" id="fdep" inputmode="numeric" placeholder="0"></details>
- <button class="btn" onclick="saveEntry()">保 存</button>
- <button class="btn g" onclick="sellTk()">🎫 客户买水票 / 录入剩余水票</button>
+ <div class="svrow"><button class="btn" onclick="saveEntry()">保 存</button><button class="btn g" onclick="sellTk()">🎫 买水票<small>录剩余水票</small></button></div>
  <button class="btn r" id="fdel" style="display:none" onclick="delEntry()">删除这笔</button>
  <button class="btn g" id="fcancel" style="display:none" onclick="resetForm()">取消修改</button>
 </div></div>
@@ -362,7 +364,10 @@ function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';cle
 const cust=id=>D.customers.find(c=>c.id==id)||{name:'(已删除)'};
 const prod=id=>D.products.find(p=>p.id==id)||{name:'(已删除)',unit:''};
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function go(i){const prv=+(document.body.dataset.t||0);if(prv==2&&i!=2&&$('csearch'))$('csearch').value='';document.body.dataset.t=i;document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',i==j));document.querySelectorAll('nav button').forEach((t,j)=>t.classList.toggle('on',i==j));
+
+function fit0(){try{const c=document.querySelector('#t0>.card'),n=document.querySelector('nav');if(!c||!n)return;const B=document.body;if(!$('t0').classList.contains('on')){c.style.zoom='';B.style.paddingBottom='';return}const nh=n.offsetHeight;B.style.paddingBottom=nh+'px';c.style.zoom='';const top=c.getBoundingClientRect().top+window.scrollY,pb=parseFloat(getComputedStyle($('t0')).paddingBottom)||0,h=c.offsetHeight,av=window.innerHeight-nh-top-pb-3;if(av>0&&h>av)c.style.zoom=Math.max(.78,Math.floor(av/h*1000)/1000)}catch(e){}}
+window.addEventListener('resize',()=>setTimeout(fit0,0));document.addEventListener('toggle',e=>{if(e.target&&e.target.closest&&e.target.closest('#t0'))setTimeout(fit0,0)},true);window.addEventListener('load',()=>setTimeout(fit0,50));
+function go(i){setTimeout(fit0,0);const prv=+(document.body.dataset.t||0);if(prv==2&&i!=2&&$('csearch'))$('csearch').value='';document.body.dataset.t=i;document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',i==j));document.querySelectorAll('nav button').forEach((t,j)=>t.classList.toggle('on',i==j));
  $('ttl').textContent=['记一笔','明细','客户','统计','设置'][i];[null,renderList,renderCust,renderStats,renderProds][i]?.();window.scrollTo(0,0);tabFX(i,prv)}
 function tabFX(i,prv){try{if(i==prv)return;const t=document.querySelectorAll('.tab')[i],bt=document.querySelectorAll('nav button')[i];if(!t||!bt)return;const b=bt.getBoundingClientRect(),r=t.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;t.classList.remove('tC');void t.offsetWidth;t.style.setProperty('--x',(cx-r.left)+'px');t.style.setProperty('--y',(cy-r.top)+'px');t.classList.add('tC');const d=document.createElement('div');d.className='rpl';d.style.left=cx+'px';d.style.top=cy+'px';document.body.appendChild(d);setTimeout(()=>{d.remove();t.classList.remove('tC')},700)}catch(e){}}
 function openM(h){$('mbox').innerHTML=h;$('modal').style.display='flex'}
@@ -379,7 +384,7 @@ function tkSplit(B){return Object.keys(B.L).some(k=>B.L[k])}
 function tkTx2(B){const a=Object.keys(B.L).filter(k=>B.L[k]).map(k=>(prod(+k).name||'?')+' '+B.L[k]+'张');if(B.pool)a.push('不分品种 '+B.pool+'张');return a.join('、')||'0 张'}
 function tkCI(c){if(!tkKnown(c))return tkTxt(c);const B=tkBy(c);return tkSplit(B)?tkTx2(B):tkTxt(c)}
 function tkAfter(c,RS,tot){const B=tkBy(c);if(!tkSplit(B))return tot+' 张';RS.forEach(r=>{B.L[r.prod]=(B.L[r.prod]||0)-r.qty});Object.keys(B.L).forEach(k=>{if(B.L[k]<0&&B.pool>0){const t=Math.min(B.pool,-B.L[k]);B.L[k]+=t;B.pool-=t}});const ps=[...new Set(RS.map(r=>r.prod))];return ps.reduce((x,p)=>x+(B.L[p]||0),0)+B.pool+' 张'}
-let backT=0;function calc(){const RS=rows(),q=RS.reduce((s,r)=>s+r.qty,0),F=$('famt'),H=$('tkhint');H.textContent='';const bq=RS.filter(r=>isB(prod(r.prod))).reduce((s,r)=>s+r.qty,0);if(!backT&&!$('eid').value)$('fback').value=bq||'';$('ftot').textContent=RS.length>1?('合计 '+RS.map(r=>prod(r.prod).name+'×'+r.qty).join('，')+(pay=='水票'?'':' 共 '+m2(RS.reduce((s,r)=>s+r.qty*r.price,0)))):'';{const c=selCust||(D.customers.find(x=>x.name==$('fcust').value.trim())||{}).id;$('cinfo').textContent=c?('欠桶 '+barrels(c)+' 个 · 水票剩 '+tkCI(c)+' · 欠款 '+m2(Math.max(0,bal(c)))):''}if(pay=='水票'){const c=selCust||(D.customers.find(x=>x.name==$('fcust').value.trim())||{}).id;const L=c?tkLeft(c):0,K=c&&tkKnown(c);F.style.fontSize='18px';F.innerHTML=K?'扣 '+q+' 张<div style="font-size:15px;font-weight:600;opacity:.8">剩 '+esc(tkAfter(c,RS,L-q))+'</div>':'收水票 '+q+' 张';H.textContent=c?(!K?'他手上有多少张不清楚也没关系，照收就行，以后知道了在客户里改':q>L?'水票不够。客户买票请点下面「客户买水票」':''):'先选客户。客户买票请点下面「客户买水票」'}else{F.style.fontSize='';F.textContent=m2((+$('fqty').value||0)*(+$('fprice').value||0))}}
+let backT=0;function calc(){setTimeout(fit0,0);const RS=rows(),q=RS.reduce((s,r)=>s+r.qty,0),F=$('famt'),H=$('tkhint');H.textContent='';const bq=RS.filter(r=>isB(prod(r.prod))).reduce((s,r)=>s+r.qty,0);if(!backT&&!$('eid').value)$('fback').value=bq||'';$('ftot').textContent=RS.length>1?('合计 '+RS.map(r=>prod(r.prod).name+'×'+r.qty).join('，')+(pay=='水票'?'':' 共 '+m2(RS.reduce((s,r)=>s+r.qty*r.price,0)))):'';{const c=selCust||(D.customers.find(x=>x.name==$('fcust').value.trim())||{}).id;$('cinfo').textContent=c?('欠桶 '+barrels(c)+' 个 · 水票剩 '+tkCI(c)+' · 欠款 '+m2(Math.max(0,bal(c)))):''}if(pay=='水票'){const c=selCust||(D.customers.find(x=>x.name==$('fcust').value.trim())||{}).id;const L=c?tkLeft(c):0,K=c&&tkKnown(c);F.style.fontSize='18px';F.innerHTML=K?'扣 '+q+' 张<div style="font-size:15px;font-weight:600;opacity:.8">剩 '+esc(tkAfter(c,RS,L-q))+'</div>':'收水票 '+q+' 张';H.textContent=c?(!K?'他手上有多少张不清楚也没关系，照收就行，以后知道了在客户里改':q>L?'水票不够。客户买票请点下面「客户买水票」':''):'先选客户。客户买票请点下面「客户买水票」'}else{F.style.fontSize='';F.textContent=m2((+$('fqty').value||0)*(+$('fprice').value||0))}}
 function qty(d){$('fqty').value=Math.max(0,(+$('fqty').value||0)+d);calc()}
 function cPrice(cid,pid){const c=cid&&D.customers.find(x=>x.id==cid);if(!c)return 0;if(c.prices&&c.prices[pid])return c.prices[pid];if(c.prod==pid&&c.price)return c.price;return 0}
 function priceFor(pid){return cPrice(selCust,+pid)||prod(pid).price}

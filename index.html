@@ -251,7 +251,30 @@ details>summary{list-style:none;cursor:pointer;color:#0e7490;font-size:14px;padd
 #lknow{display:none;margin-left:auto;background:rgba(255,255,255,.22);border:0;color:#fff;font-size:17px;width:34px;height:34px;border-radius:50%;cursor:pointer;flex:0 0 34px}
 body.haspin #lknow{display:inline-flex;align-items:center;justify-content:center}
 body[data-t] header{align-items:center}body[data-t] #lknow{background:rgba(16,86,116,.12);color:var(--ink)}
-#tkset input{font-size:22px;text-align:center}</style></head><body data-t="0">
+#tkset input{font-size:22px;text-align:center}
+/* v10.4 记一笔 一屏 */
+#t0{padding-top:8px;padding-bottom:8px}#t0 .card{padding:10px 12px 12px;margin-bottom:0}
+#t0 label{margin:7px 0 3px;font-size:12.5px}
+#t0 input,#t0 select{min-height:40px;padding:7px 10px}
+#t0 #fmode{margin-bottom:2px!important}
+#t0 .lrow{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+#t0 .fdw{display:flex;align-items:center;gap:4px}#t0 .fdw input{width:auto;min-height:32px;padding:3px 8px;font-size:14px;margin:0}
+#t0 .step{gap:6px}#t0 .step button{flex:0 0 40px;width:40px;height:40px;font-size:22px}#t0 .step input{font-size:20px;min-width:0;padding:4px}
+#t0 .big{font-size:26px;line-height:40px;white-space:nowrap}
+#t0 #fgrp{margin-top:6px!important;padding:3px 8px!important;border-width:1px!important}#t0 #fgrp .chip{min-height:30px!important;padding:3px 10px!important}#t0 #fgrp b{font-size:13px!important}
+#t0 #fpay{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#t0 #fpay span{min-height:34px;padding:4px 2px;white-space:nowrap}
+#t0 #fwc span{min-height:34px;padding:5px 12px}
+#t0 .newchip{margin:0;padding:1px 9px;font-size:12.5px;line-height:1.4}
+#t0 details{padding:7px 11px;margin-top:6px}
+#t0 .btn{min-height:46px;margin-top:9px;padding:9px 14px}
+#t0 .btn.g{min-height:40px;margin-top:7px;font-size:15px}
+#t0 #famt div{line-height:1.25}#t0 #fwk{margin-top:8px}
+#t0 details{padding:5px 11px}#t0 details summary{font-size:14px}
+#t0 #fbcw,#t0 #fdepw{display:inline-block;vertical-align:top;width:calc(50% - 4px);box-sizing:border-box}#t0 #fbcw{margin-right:4px}#t0 #fbcw[open],#t0 #fdepw[open]{width:100%;margin-right:0}
+#t0 #fbcw summary,#t0 #fdepw summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-t='0'] header{padding-top:10px;padding-bottom:12px}
+header{justify-content:center;position:relative}#lknow{position:absolute;right:16px;top:50%;margin-top:calc(var(--sbh,0px)/2 - 17px);margin-left:0}
+</style></head><body data-t="0">
 <header><i class="hi"></i><span id="ttl">记一笔</span><button id="lknow" onclick="lockNow()" title="隐藏数据"><span class="lk1">🔒</span><span class="lk2">🔑</span></button></header>
 <div id="orbs"><i></i><i></i><i></i></div>
 <script>(function(){try{if(localStorage.getItem('wb_pin')){document.body.classList.add('haspin');if(localStorage.getItem('wb_hid'))document.body.classList.add('hid')}}catch(e){}})();</script>
@@ -259,15 +282,13 @@ body[data-t] header{align-items:center}body[data-t] #lknow{background:rgba(16,86
 <div class="tab on" id="t0"><div class="card">
  <input type="hidden" id="eid">
  <div class="chips" id="fmode" style="margin-bottom:6px"></div>
- <div style="display:flex;align-items:center;gap:6px;margin-top:4px"><span class="sub">日期</span><input type="date" id="fdate" style="width:auto;flex:0 0 auto;padding:6px 10px;font-size:15px;margin:0"></div>
- <label>客户</label><input id="fcust" placeholder="输入名字/电话/地址搜索，或直接输新客户" autocomplete="off"><div class="sug" id="sug"></div><div id="cinfo" class="sub" style="color:#d35400"></div>
- <label>商品</label><select id="fprod"></select>
- <label>数量</label><div class="step"><button onclick="qty(-1)">－</button><input type="number" id="fqty" value="1" inputmode="decimal"><button onclick="qty(1)">＋</button></div>
- <div class="row"><div><label>单价 ¥</label><input type="number" id="fprice" inputmode="decimal" step="0.01"></div><div><label>金额</label><div class="big" id="famt">¥0.00</div></div></div>
+ <div class="lrow"><label>客户</label><span class="fdw"><span class="sub">日期</span><input type="date" id="fdate"></span></div><input id="fcust" placeholder="输入名字/电话/地址搜索，或直接输新客户" autocomplete="off"><div class="sug" id="sug"></div><div id="cinfo" class="sub" style="color:#d35400"></div>
+ <div class="row"><div style="flex:2.3;min-width:0"><label>商品</label><select id="fprod"></select></div><div style="flex:1;min-width:0"><label>单价 ¥</label><input type="number" id="fprice" inputmode="decimal" step="0.01"></div></div>
+ <div class="row"><div style="flex:1.25;min-width:0"><label>数量</label><div class="step"><button onclick="qty(-1)">－</button><input type="number" id="fqty" value="1" inputmode="decimal"><button onclick="qty(1)">＋</button></div></div><div style="flex:1;min-width:0"><label style="text-align:right">金额</label><div class="big" id="famt">¥0.00</div></div></div>
  <div id="extra"></div><div id="fgrp" class="chips" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;border:1.5px dashed #9cc9d6;border-radius:14px;padding:6px 8px;gap:5px"><b style="font-size:14px;color:#0e7490">再加一种：</b><span class="chip" id="fadd" onclick="addRow()" style="margin:0;padding:5px 10px;font-size:14px;min-height:34px">＋水</span><div id="facc" style="display:contents"></div></div><div id="ftot" class="sub" style="font-weight:bold;color:#0d6efd"></div>
  <label>付款</label><div class="chips" id="fpay"></div><div id="tkhint" class="sub" style="color:#d35400;margin-top:4px"></div>
- <div class="row"><div><label>收回空桶</label><input type="number" id="fback" inputmode="numeric" placeholder="0" oninput="backT=1"></div><div><label>备注</label><input id="fnote"><button type="button" class="newchip" onclick="addNewTag()">＋新客户</button></div></div>
- <div id="fwk"></div><details id="fbcw" style="display:none"><summary>客户另外补了差价？点开</summary><label>补差价（收的现金，算营业额）</label><input type="number" id="fbc" inputmode="decimal" placeholder="0"></details><details id="fdepw"><summary>押桶（新客户押桶时点开）</summary><label>押桶（每个 ¥<span id="fdepp"></span>，不算营业额）</label><input type="number" id="fdep" inputmode="numeric" placeholder="0"></details>
+ <div class="row" style="align-items:flex-end"><div style="flex:1"><label>收回空桶</label><input type="number" id="fback" inputmode="numeric" placeholder="0" oninput="backT=1"></div><div style="flex:1.4"><label style="display:flex;align-items:center;justify-content:space-between">备注<button type="button" class="newchip" onclick="addNewTag()">＋新客户</button></label><input id="fnote"></div></div>
+ <div id="fwk"></div><details id="fbcw" style="display:none"><summary>补了差价？点开</summary><label>补差价（收的现金，算营业额）</label><input type="number" id="fbc" inputmode="decimal" placeholder="0"></details><details id="fdepw"><summary>押桶（新客户）</summary><label>押桶（每个 ¥<span id="fdepp"></span>，不算营业额）</label><input type="number" id="fdep" inputmode="numeric" placeholder="0"></details>
  <button class="btn" onclick="saveEntry()">保 存</button>
  <button class="btn g" onclick="sellTk()">🎫 客户买水票 / 录入剩余水票</button>
  <button class="btn r" id="fdel" style="display:none" onclick="delEntry()">删除这笔</button>
@@ -351,14 +372,14 @@ function closeM(){$('modal').style.display='none'}
 let selCust=null,pay='现金';
 function renderAcc(){const A=D.products.filter(p=>p.on&&p.acc),w=$('facc');if(!w)return;w.innerHTML=A.map(p=>`<span class="chip" style="margin:0;padding:5px 10px;font-size:14px;min-height:34px" onclick="addRow(${p.id})">＋${esc(p.name)}</span>`).join('');w.style.display=A.length&&$('fadd').style.display!='none'?'contents':'none'}
 function fillProds(sel){renderAcc();$('fprod').innerHTML=D.products.filter(p=>(p.on&&!p.acc)||p.id==sel).map(p=>`<option value="${p.id}">${esc(p.name)}（${m2(p.price)}/${p.unit}）</option>`).join('');if(sel)$('fprod').value=sel}
-let mode='送';function setMode(k){mode=k;if(k=='美团')pay='美团';else if(pay=='美团')pay='现金';renderMode();renderPay();calc()}
+let mode='送';function setMode(k){mode=k;if(k=='美团')pay='美团';else if(pay=='美团')pay='微信';renderMode();renderPay();calc()}
 function renderMode(){$('fmode').innerHTML=[['送','🚚 送货'],['自提','🏪 自提'],['美团','🛵 美团单']].map(([k,t])=>`<span class="${mode==k?'on':''}" onclick="setMode('${k}')">${t}</span>`).join('');$('fcust').placeholder=mode=='自提'?'门店自提：不填客户就记成「门店散客」':mode=='美团'?'美团单：不填客户就记成「美团顾客」':'输入名字/电话/地址搜索，或直接输新客户';renderWk()}
-function renderPay(){$('fpay').innerHTML=PAYS.map(p=>`<span class="${p==pay?'on':''}" onclick="pay='${p}';renderPay();calc()">${p}</span>`).join('');const w=$('fbcw');if(w){w.style.display=pay=='水票'?'':'none';if(pay!='水票'){$('fbc').value='';w.open=false}}}
+function renderPay(){const PL=mode=='美团'?['美团']:PAYS.filter(p=>p!='美团'||pay=='美团');{const F=$('fpay'),one=mode=='美团'&&pay=='美团';F.style.display=one?'none':'';if(F.previousElementSibling)F.previousElementSibling.style.display=one?'none':''}$('fpay').innerHTML=PL.map(p=>`<span class="${p==pay?'on':''}" onclick="pay='${p}';renderPay();calc()">${p}</span>`).join('');const w=$('fbcw');if(w){w.style.display=pay=='水票'?'':'none';if(pay!='水票'){$('fbc').value='';w.open=false}}}
 function tkSplit(B){return Object.keys(B.L).some(k=>B.L[k])}
 function tkTx2(B){const a=Object.keys(B.L).filter(k=>B.L[k]).map(k=>(prod(+k).name||'?')+' '+B.L[k]+'张');if(B.pool)a.push('不分品种 '+B.pool+'张');return a.join('、')||'0 张'}
 function tkCI(c){if(!tkKnown(c))return tkTxt(c);const B=tkBy(c);return tkSplit(B)?tkTx2(B):tkTxt(c)}
 function tkAfter(c,RS,tot){const B=tkBy(c);if(!tkSplit(B))return tot+' 张';RS.forEach(r=>{B.L[r.prod]=(B.L[r.prod]||0)-r.qty});Object.keys(B.L).forEach(k=>{if(B.L[k]<0&&B.pool>0){const t=Math.min(B.pool,-B.L[k]);B.L[k]+=t;B.pool-=t}});const ps=[...new Set(RS.map(r=>r.prod))];return ps.reduce((x,p)=>x+(B.L[p]||0),0)+B.pool+' 张'}
-let backT=0;function calc(){const RS=rows(),q=RS.reduce((s,r)=>s+r.qty,0),F=$('famt'),H=$('tkhint');H.textContent='';const bq=RS.filter(r=>isB(prod(r.prod))).reduce((s,r)=>s+r.qty,0);if(!backT&&!$('eid').value)$('fback').value=bq||'';$('ftot').textContent=RS.length>1?('合计 '+RS.map(r=>prod(r.prod).name+'×'+r.qty).join('，')+(pay=='水票'?'':' 共 '+m2(RS.reduce((s,r)=>s+r.qty*r.price,0)))):'';{const c=selCust||(D.customers.find(x=>x.name==$('fcust').value.trim())||{}).id;$('cinfo').textContent=c?('欠桶 '+barrels(c)+' 个 · 水票剩 '+tkCI(c)+' · 欠款 '+m2(Math.max(0,bal(c)))):''}if(pay=='水票'){const c=selCust||(D.customers.find(x=>x.name==$('fcust').value.trim())||{}).id;const L=c?tkLeft(c):0,K=c&&tkKnown(c);F.style.fontSize='18px';F.innerHTML=K?'扣 '+q+' 张<div style="font-size:15px;font-weight:600;opacity:.8">剩 '+esc(tkAfter(c,RS,L-q))+'</div>':'收水票 '+q+' 张';H.textContent=c?(!K?'他手上有多少张不清楚也没关系，照收就行，以后知道了在客户里改':q>L?'水票不够。客户买票请点下面「客户买水票」':'这是用水票送水，保存后自动扣张数'):'先选客户。客户买票请点下面「客户买水票」'}else{F.style.fontSize='';F.textContent=m2((+$('fqty').value||0)*(+$('fprice').value||0))}}
+let backT=0;function calc(){const RS=rows(),q=RS.reduce((s,r)=>s+r.qty,0),F=$('famt'),H=$('tkhint');H.textContent='';const bq=RS.filter(r=>isB(prod(r.prod))).reduce((s,r)=>s+r.qty,0);if(!backT&&!$('eid').value)$('fback').value=bq||'';$('ftot').textContent=RS.length>1?('合计 '+RS.map(r=>prod(r.prod).name+'×'+r.qty).join('，')+(pay=='水票'?'':' 共 '+m2(RS.reduce((s,r)=>s+r.qty*r.price,0)))):'';{const c=selCust||(D.customers.find(x=>x.name==$('fcust').value.trim())||{}).id;$('cinfo').textContent=c?('欠桶 '+barrels(c)+' 个 · 水票剩 '+tkCI(c)+' · 欠款 '+m2(Math.max(0,bal(c)))):''}if(pay=='水票'){const c=selCust||(D.customers.find(x=>x.name==$('fcust').value.trim())||{}).id;const L=c?tkLeft(c):0,K=c&&tkKnown(c);F.style.fontSize='18px';F.innerHTML=K?'扣 '+q+' 张<div style="font-size:15px;font-weight:600;opacity:.8">剩 '+esc(tkAfter(c,RS,L-q))+'</div>':'收水票 '+q+' 张';H.textContent=c?(!K?'他手上有多少张不清楚也没关系，照收就行，以后知道了在客户里改':q>L?'水票不够。客户买票请点下面「客户买水票」':''):'先选客户。客户买票请点下面「客户买水票」'}else{F.style.fontSize='';F.textContent=m2((+$('fqty').value||0)*(+$('fprice').value||0))}}
 function qty(d){$('fqty').value=Math.max(0,(+$('fqty').value||0)+d);calc()}
 function cPrice(cid,pid){const c=cid&&D.customers.find(x=>x.id==cid);if(!c)return 0;if(c.prices&&c.prices[pid])return c.prices[pid];if(c.prod==pid&&c.price)return c.price;return 0}
 function priceFor(pid){return cPrice(selCust,+pid)||prod(pid).price}
@@ -392,7 +413,7 @@ function editEntry(id){const e=D.entries.find(x=>x.id==id);if(!e)return;mode=e.p
 function delEntry(){if(!confirm('确定删除这笔记录？'))return;D.entries=D.entries.filter(x=>x.id!=+$('eid').value);save();toast('已删除');resetForm();go(1)}
 
 /* ---- 明细 ---- */
-let rng='月';
+let rng='今';
 function range(k){const t=today();const d=new Date(t+'T00:00:00');
  if(k=='今')return[t,t];
  if(k=='周'){const w=(d.getDay()+6)%7;const s=new Date(d-w*864e5);return[fmt(s),t]}
@@ -520,7 +541,7 @@ function tkPick2(t,a){$('tt').value=t;$('tn').value=t;$('tg').value=0;$('ta').va
 function tkPick(b,g,pr){$('tt').value=b+g;$('tn').value=b;$('tg').value=g;$('ta').value=r2(b*pr);tkPer()}
 function saveTk(id){const tt=Math.round(+$('tt').value||0),b=+$('tn').value||0,g0=+$('tg').value||0,n=(b+g0==tt)?b:tt,g=(b+g0==tt)?g0:0,a=+$('ta').value||0;if(n+g<=0)return toast('请填张数');D.tickets.push({id:nid(),cust:id,date:$('td').value||today(),n,gift:g,amt:r2(a),method:$('tm').value,prod:+$('tprod').value||0});let T2='';if($('tk2w')&&$('tk2w').open){const n2=Math.round(+$('tt2').value||0),a2=+$('ta2').value||0,p2=+$('tp2').value||0;if(n2>0&&p2){D.tickets.push({id:nid(),cust:id,date:$('td').value||today(),n:n2,gift:0,amt:r2(a2),method:$('tm').value,prod:p2});T2='，'+prod(p2).name+' '+n2+' 张 收 '+m2(a2)}}if(a>0&&!acts().some(x=>x[0]==r2(a)&&x[1]==n+g)){D.tk.acts=[...acts(),[r2(a),n+g]].slice(-8)}save();kaching();{const q=pendQ(id);toast('已记 '+(prod(+$('tprod').value).name||'')+' '+(n+g)+' 张，收 '+m2(a)+T2+'，'+(q?'这单保存后剩 '+(tkLeft(id)-q):'共剩 '+tkLeft(id))+' 张')}if($('t0').classList.contains('on')){closeM();if(selCust==id){pay='水票';renderPay()}calc()}else showCust(id);renderCust()}
 var WKR=0,PZ='今';
-function renderWk(){const el=$('fwk');if(!el)return;const W=(D.workers||[]).filter(w=>!w.off);if(!W.length||mode=='自提'){el.innerHTML='';return}if(!$('eid').value&&!WKR){let l=0;try{l=+localStorage.getItem('wb_lastw')||0}catch(e){}if(W.some(w=>w.id==l))WKR=l}const fv=$('ffl')?$('ffl').value:'';el.innerHTML=`<label>谁送的</label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="chips" id="fwc" style="margin:0">${W.map(w=>`<span class="${WKR==w.id?'on':''}" onclick="WKR=WKR==${w.id}?0:${w.id};renderWk()">${esc(w.name)}</span>`).join('')}</div><span style="display:flex;align-items:center;gap:4px"><input type="number" id="ffl" inputmode="numeric" placeholder="几" value="${fv}" style="width:64px;flex:0 0 auto;margin:0;text-align:center"><span class="sub">楼</span></span></div>`}
+function renderWk(){const el=$('fwk');if(!el)return;const W=(D.workers||[]).filter(w=>!w.off);if(!W.length||mode=='自提'){el.innerHTML='';return}if(!$('eid').value&&!WKR){let l=0;try{l=+localStorage.getItem('wb_lastw')||0}catch(e){}if(W.some(w=>w.id==l))WKR=l}const fv=$('ffl')?$('ffl').value:'';el.innerHTML=`<div class="wkr" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="margin:0">谁送的</label><div class="chips" id="fwc" style="margin:0">${W.map(w=>`<span class="${WKR==w.id?'on':''}" onclick="WKR=WKR==${w.id}?0:${w.id};renderWk()">${esc(w.name)}</span>`).join('')}</div><span style="display:flex;align-items:center;gap:4px"><input type="number" id="ffl" inputmode="numeric" placeholder="几" value="${fv}" style="width:64px;flex:0 0 auto;margin:0;text-align:center"><span class="sub">楼</span></span></div>`}
 function renderWkList(){if(!$('wlist'))return;$('wmeal').value=HID?'':(D.meal??10);const W=(D.workers||[]).filter(w=>!w.off);$('wlist').innerHTML=W.map(w=>`<div class="li" onclick="editWk(${w.id})"><div><b>${esc(w.name)}</b><div class="sub">3楼及以下 ${m2(w.r1)}/桶 · 4楼起 ${m2(w.r2)}/桶</div></div><div class="amt sub">改 ›</div></div>`).join('')||'<div class="sub" style="margin:6px 0">还没加工人</div>'}
 function editWk(id){const w=id?D.workers.find(x=>x.id==id):{name:'',r1:3,r2:4};openM(`<h3>${id?'改工人':'加工人'}</h3><label>名字</label><input id="wn" value="${esc(w.name)}"><div class="row"><div><label>3楼及以下 每桶 ¥</label><input id="wr1" type="number" inputmode="decimal" value="${HID?'':w.r1}"></div><div><label>4楼起 每桶 ¥</label><input id="wr2" type="number" inputmode="decimal" value="${HID?'':w.r2}"></div></div><button class="btn" onclick="saveWk(${id||0})">保存</button>${id?`<button class="btn r" onclick="delWk(${id})">删除工人</button>`:''}<button class="btn g" onclick="closeM()">取消</button>`)}
 function saveWk(id){if(HID)return save();const n=$('wn').value.trim();if(!n)return toast('请填名字');let w=id?D.workers.find(x=>x.id==id):{id:nid()};Object.assign(w,{name:n,r1:+$('wr1').value||0,r2:+$('wr2').value||0});if(!id)D.workers.push(w);save();closeM();renderWkList();renderWk();toast('已保存')}

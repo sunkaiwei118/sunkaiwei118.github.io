@@ -311,7 +311,7 @@ header{justify-content:center;position:relative}#lknow{position:absolute;right:1
 
 <div class="tab" id="t2">
  <button class="btn g" onclick="editCust()" style="margin-bottom:10px">＋ 新增客户</button>
- <div class="card"><input id="csearch" placeholder="搜索客户" oninput="renderCust()"><div class="sub" style="margin-top:8px" id="ctot"></div></div>
+ <div class="card"><input id="csearch" placeholder="搜索客户" oninput="renderCust()"><div class="sub" id="ctot"></div><div class="srt" id="csrt"></div></div>
  <div class="card" id="clist"></div>
  <details class="card" id="clost" style="display:none"></details>
 </div>
@@ -498,7 +498,7 @@ function newDate(id){const c=cust(id);const E=D.entries.filter(e=>e.cust==id);co
 const NB='<span class="nb">新</span>';
 function addNewTag(){const f=$('fnote');if(!String(f.value).includes('新客户'))f.value=(f.value.trim()?f.value.trim()+' ':'')+'新客户';toast('已标为新客户')}
 function renderCust(){const q=$('csearch').value.trim();
- let L=D.customers.filter(c=>act(c)||(q&&c.lost&&!c.gone)).filter(c=>!q||(c.name+(c.phone||'')+(c.addr||'')).includes(q)).map(c=>({c,b:bal(c.id),l:lastDate(c.id)})).sort((x,y)=>y.b-x.b||(y.l||'').localeCompare(x.l||''));
+ let L=D.customers.filter(c=>act(c)||(q&&c.lost&&!c.gone)).filter(c=>!q||(c.name+(c.phone||'')+(c.addr||'')).includes(q)).map(c=>({c,b:bal(c.id),l:lastDate(c.id)})).sort(typeof cSortFn=='function'?cSortFn():(x,y)=>y.b-x.b||(y.l||'').localeCompare(x.l||''));if(typeof rSrt=='function')rSrt();
  const tot=D.customers.reduce((s,c)=>s+Math.max(0,bal(c.id)),0);
  $('ctot').innerHTML=`共 ${D.customers.filter(act).length} 个客户，总欠款 <span class="debt">${m2(tot)}</span>，押金在手 ${m2(dep().a)}（${dep().n}个桶），总欠桶 ${D.customers.reduce((s,c)=>s+Math.max(0,barrels(c.id)),0)} 个`;
  $('clist').innerHTML=L.length?L.map(({c,b,l})=>`<div class="li" onclick="showCust(${c.id})"><div><b>${esc(c.name)}</b>${newDate(c.id)?NB:''}${c.lost?'<span class="badge u">流失</span>':''}<div class="sub">${esc(c.addr||'')} ${esc(c.phone||'')}</div><div class="sub">${tkKnown(c.id)&&tkLeft(c.id)>0?'<span style="color:#d35400">水票：'+(tkByTxt(c.id)||tkLeft(c.id)+'张')+'</span> · ':!tkKnown(c.id)&&tkUsed(c.id)?'<span style="color:#d35400">已收水票'+tkUsed(c.id)+'张</span> · ':''}累计 ${m2(tot1(c.id))} · ${l?'最近 '+cn(l):'还没送过'}</div></div><div class="amt">${owes(c,b)}</div></div>`).join(''):'<div class="sub">还没有客户，记一笔时自动添加</div>';renderLost()}
@@ -997,4 +997,50 @@ n.addEventListener('touchmove',e=>{try{const x=e.touches[0].clientX;if(!dr&&Math
 n.addEventListener('touchend',e=>{try{if(!dr)return;dr=2;n.querySelectorAll('.mag').forEach(t=>t.classList.remove('mag'));const x=e.changedTouches[0].clientX,b=[...n.querySelectorAll('button')];let k=0;b.forEach((t,j)=>{const q=t.getBoundingClientRect();if(x>=q.left&&x<q.right)k=j});if(x>=b[b.length-1].getBoundingClientRect().right)k=b.length-1;g.style.transition=EL;g.style.transform='';if(k!=cur()&&og)og(k);lgPos()}catch(x){lgPos()}});
 n.addEventListener('click',e=>{if(dr==2){dr=0;e.stopPropagation();e.preventDefault()}},true);
 g.style.transition=EL;setTimeout(lgPos,0);setTimeout(lgPos,300);addEventListener('resize',()=>setTimeout(lgPos,0))}catch(e){}})();
-</script></body></html>
+</script><style>
+.srt{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center}.srt span{padding:6px 12px;border-radius:16px;background:#eef4f7;color:#456;font-size:14px}.srt span.on{background:#066a8c;color:#fff}.srt span.l{background:none;padding:6px 2px;color:#90a4ae}
+#bsw{position:fixed;left:18px;right:18px;z-index:8;display:none}body[data-t="2"] #bsw{display:block}
+#bsw #csearch{margin:0!important;border-radius:24px!important;height:46px;background-color:rgba(255,255,255,.82)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 8px 22px -6px rgba(16,86,116,.35)!important;font-size:16px}
+body[data-t="2"] #t2{padding-bottom:80px}
+body.locked>#bsw,body.locked>#ub{filter:blur(14px);pointer-events:none}
+#ub{position:fixed;left:18px;right:18px;z-index:60;display:none;align-items:center;gap:10px;background:rgba(7,62,79,.94);color:#fff;padding:12px 14px 12px 18px;border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,.25);font-size:15px}
+#ub span{flex:1}#ub button{background:#ffd666;color:#073e4f;border:0;border-radius:12px;padding:8px 16px;font-size:15px;font-weight:700}
+.bpl label{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid #eef3f5;font-size:15px}.bpl input{width:20px;height:20px;margin:0}
+.hot{padding:4px 0}.hot .sub{margin:2px 0 4px}
+</style>
+<script>
+var CSORT=(function(){try{return localStorage.getItem('wb_csort')||'欠款多'}catch(e){return '欠款多'}})();
+function cSortFn(){if(CSORT=='最近送')return (x,y)=>(y.l||'').localeCompare(x.l||'')||y.b-x.b;
+ if(CSORT=='水票多'){const t=c=>tkKnown(c.id)?tkLeft(c.id):-1e9;return (x,y)=>t(y.c)-t(x.c)||y.b-x.b}
+ if(CSORT=='名字')return (x,y)=>String(x.c.name).localeCompare(String(y.c.name),'zh-Hans-CN');
+ return (x,y)=>y.b-x.b||(y.l||'').localeCompare(x.l||'')}
+function rSrt(){const e=$('csrt');if(!e)return;e.innerHTML='<span class="l">排序</span>'+['欠款多','最近送','水票多','名字'].map(k=>`<span class="${k==CSORT?'on':''}" onclick="setSort('${k}')">${k}</span>`).join('')}
+function setSort(k){CSORT=k;try{localStorage.setItem('wb_csort',k)}catch(e){}renderCust();try{drip()}catch(e){}}
+/* bottom search bar on 客户 */
+(function(){try{const cs=$('csearch');if(!cs)return;const w=document.createElement('div');w.id='bsw';document.body.appendChild(w);w.appendChild(cs);
+ function pb(){try{const n=document.querySelector('nav');if(!n)return;const r=n.getBoundingClientRect();w.style.bottom=Math.max(10,window.innerHeight-r.top+10)+'px';const u=$('ub');if(u){if((document.body.dataset.t||'0')=='0'){const h=document.querySelector('header');u.style.bottom='auto';u.style.top=((h?h.getBoundingClientRect().bottom:60)+6)+'px'}else{u.style.top='auto';u.style.bottom=Math.max(10,window.innerHeight-r.top+(document.body.dataset.t=='2'?66:10))+'px'}}}catch(e){}}
+ window.bswPos=pb;setTimeout(pb,0);setTimeout(pb,400);addEventListener('resize',()=>setTimeout(pb,0));
+ const og=window.go;window.go=function(i){const r=og.apply(this,arguments);setTimeout(pb,0);return r}}catch(e){}})();
+/* 常送客户 in 记一笔 search */
+function hotCust(){const t=today(),a=new Date(new Date(t).getTime()-30*864e5).toISOString().slice(0,10),M={};D.entries.forEach(e=>{if(e.date>=a&&e.date<=t){M[e.cust]=M[e.cust]||new Set();M[e.cust].add(e.date)}});
+ return Object.keys(M).map(k=>({c:cust(+k),n:M[k].size})).filter(x=>x.c&&x.c.id&&act(x.c)&&!/^(门店散客|美团顾客)$/.test(x.c.name)).sort((x,y)=>y.n-x.n).slice(0,6).map(x=>x.c)}
+function showHot(){try{const f=$('fcust');if(!f||f.value.trim()||$('eid').value)return;const L=hotCust();if(!L.length){$('sug').innerHTML='';return}
+ $('sug').innerHTML='<div class="hot sub" style="pointer-events:none">常送的</div>'+L.map(c=>`<div onclick="pickCust(${c.id})"><b>${esc(c.name)}</b> <span class="sub">${esc(c.addr||'')} ${esc(c.phone||'')}</span></div>`).join('')}catch(e){}}
+(function(){try{const f=$('fcust');if(!f)return;f.addEventListener('focus',showHot);f.addEventListener('input',()=>{if(!f.value.trim())showHot()});
+ document.addEventListener('click',e=>{try{if(!f.value.trim()&&e.target!==f&&!(e.target.closest&&e.target.closest('#sug')))$('sug').innerHTML=''}catch(x){}},true)}catch(e){}})();
+/* 撤销 */
+var UNDO=null;
+function undoBar(msg){const u=$('ub');if(!u)return;u.querySelector('span').textContent=msg;u.style.display='flex';try{bswPos()}catch(e){}clearTimeout(u._t);u._t=setTimeout(()=>{u.style.display='none';UNDO=null},6000)}
+function doUndo(){const u=$('ub');u.style.display='none';clearTimeout(u._t);if(!UNDO)return;if(HID)return alert('数据隐藏中，撤销不了');try{D=JSON.parse(UNDO);UNDO=null;save();closeM();if($('eid').value)resetForm();const t=+(document.body.dataset.t||0);go(t);try{rTday()}catch(e){}toast('已撤销')}catch(e){alert('撤销失败')}}
+(function(){try{const u=document.createElement('div');u.id='ub';u.innerHTML='<span></span><button onclick="doUndo()">撤销</button>';document.body.appendChild(u);
+ ['saveEntry','delEntry','delEM','delTk','delDep','delRec','delPay','delCust','savePay'].forEach(n=>{const f=window[n];if(typeof f!='function')return;
+  window[n]=function(){const b=JSON.stringify(D),tz=$('toast'),t0=tz.textContent;let r;r=f.apply(this,arguments);try{if(!HID&&!LOADERR&&JSON.stringify(D)!==b){UNDO=b;const m=tz.style.display=='block'&&tz.textContent?tz.textContent:'已保存';tz.style.display='none';undoBar(m)}}catch(e){}return r}})}catch(e){}})();
+try{renderCust()}catch(e){}
+/* 收款：按单勾选 */
+function owedList(id){const b=bal(id);if(!(b>0))return [];const E=D.entries.filter(e=>e.cust==id&&e.pay=='赊账'&&e.amt>0).sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id);const R=[];let s=0;for(const e of E){if(s>=b-0.001)break;R.push(e);s+=e.amt}return R.reverse()}
+function bpSum(){let s=0;document.querySelectorAll('.bpl input:checked').forEach(c=>s+=+c.dataset.a);$('pamt').value=s>0?r2(s):''}
+(function(){try{const op=window.payM;window.payM=function(id){op.apply(this,arguments);try{const L=owedList(id);if(L.length<2)return;const by={};L.forEach(e=>{by[e.date]=(by[e.date]||0)+e.amt});const ks=Object.keys(by).sort();if(ks.length<2)return;
+ const d=document.createElement('details');d.className='bpl';d.innerHTML='<summary class="sub" style="padding:8px 0">按天勾选（只收其中几天的）</summary>'+ks.map(k=>`<label><input type="checkbox" checked data-a="${r2(by[k])}" onchange="bpSum()">${cn(k)}<span style="margin-left:auto">${m2(by[k])}</span></label>`).join('');
+ const a=$('pamt');a.parentNode.insertBefore(d,a.nextSibling)}catch(e){}}}catch(e){}})();
+</script>
+</body></html>

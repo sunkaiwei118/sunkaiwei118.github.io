@@ -1043,4 +1043,26 @@ function bpSum(){let s=0;document.querySelectorAll('.bpl input:checked').forEach
  const d=document.createElement('details');d.className='bpl';d.innerHTML='<summary class="sub" style="padding:8px 0">按天勾选（只收其中几天的）</summary>'+ks.map(k=>`<label><input type="checkbox" checked data-a="${r2(by[k])}" onchange="bpSum()">${cn(k)}<span style="margin-left:auto">${m2(by[k])}</span></label>`).join('');
  const a=$('pamt');a.parentNode.insertBefore(d,a.nextSibling)}catch(e){}}}catch(e){}})();
 </script>
+<script>
+/* v11.9 送货/自提/美团 水滴滑块 */
+(()=>{try{const st=document.createElement('style');st.textContent=`
+#fmode{position:relative}
+#fmode span,body[data-t] #fmode span{position:relative;z-index:1;transition:transform .18s,color .3s}
+#fmode span:active{transform:scale(.88)}
+#fmode span.on,body[data-t] #fmode span.on{background:transparent!important;box-shadow:none!important;transform:scale(1.08)}
+.mdb{position:absolute;top:4px;bottom:4px;left:4px;width:0;border-radius:13px;z-index:0;pointer-events:none;
+ background:radial-gradient(circle at 24% 26%,rgba(255,255,255,.95) 0 4%,rgba(255,255,255,0) 14%),radial-gradient(ellipse at 74% 88%,rgba(255,255,255,.55) 0,rgba(255,255,255,0) 30%),linear-gradient(180deg,rgba(235,250,255,.75),rgba(150,215,240,.35));
+ border:1.5px solid rgba(255,255,255,.95);box-shadow:inset 0 -6px 10px rgba(0,120,180,.25),inset 0 4px 7px rgba(255,255,255,.8),0 8px 14px -6px rgba(0,90,140,.5);
+ transition:left .5s cubic-bezier(.34,1.56,.64,1),width .5s cubic-bezier(.34,1.56,.64,1),transform .35s}
+.mdb::after{content:"";position:absolute;left:20%;right:42%;top:3px;height:24%;border-radius:10px;background:linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,0))}
+.mdb.wb{animation:mdw .7s ease-out}@keyframes mdw{0%{transform:scale(1)}25%{transform:scale(1.1,.88)}50%{transform:scale(.95,1.06)}75%{transform:scale(1.03,.98)}100%{transform:scale(1)}}`;document.head.appendChild(st);
+const f=$('fmode');let g;function bx(){const o=f.querySelector('span.on');return o?{l:o.offsetLeft,w:o.offsetWidth}:null}
+function ens(){g=f.querySelector('.mdb');if(!g){g=document.createElement('i');g.className='mdb';f.insertBefore(g,f.firstChild)}}
+function snap(){try{ens();const z=bx();if(!z||!z.w)return;g.style.transition='none';g.style.left=z.l+'px';g.style.width=z.w+'px';void g.offsetWidth;g.style.transition=''}catch(e){}}window.mdSnap=snap;snap();setTimeout(snap,0);setTimeout(snap,400);addEventListener('resize',()=>setTimeout(snap,0));{const og=window.go;window.go=function(i){const r=og.apply(this,arguments);if(i==0)setTimeout(snap,0);return r}}
+const orm=window.renderMode;window.renderMode=function(){let pl=g?{l:parseFloat(g.style.left),w:parseFloat(g.style.width)}:null;if(pl&&!(pl.w>0))pl=null;orm.apply(this,arguments);ens();const z=bx();if(!z)return;
+ if(!pl){snap();return}{g.style.transition='none';g.style.left=pl.l+'px';g.style.width=pl.w+'px';void g.offsetWidth;
+  const L=Math.min(pl.l,z.l),R=Math.max(pl.l+pl.w,z.l+z.w);g.style.transition='left .2s ease-out,width .2s ease-out,transform .2s';g.style.left=L+'px';g.style.width=(R-L)+'px';g.style.transform='scaleY(.8)';
+  setTimeout(()=>{g.style.transition='';g.style.transform='';g.style.left=z.l+'px';g.style.width=z.w+'px';setTimeout(()=>{const z2=bx();if(z2&&z2.w){g.style.left=z2.l+'px';g.style.width=z2.w+'px'}g.classList.remove('wb');void g.offsetWidth;g.classList.add('wb')},380)},200)}}
+}catch(e){}})()
+</script>
 </body></html>

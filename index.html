@@ -1018,7 +1018,12 @@ function rSrt(){const e=$('csrt');if(!e)return;e.innerHTML='<span class="l">排�
 function setSort(k){CSORT=k;try{localStorage.setItem('wb_csort',k)}catch(e){}renderCust();try{drip()}catch(e){}}
 /* bottom search bar on 客户 */
 (function(){try{const cs=$('csearch');if(!cs)return;const w=document.createElement('div');w.id='bsw';document.body.appendChild(w);w.appendChild(cs);
- function pb(){try{const n=document.querySelector('nav');if(!n)return;const r=n.getBoundingClientRect();w.style.bottom=Math.max(10,window.innerHeight-r.top+10)+'px';const u=$('ub');if(u){if((document.body.dataset.t||'0')=='0'){const h=document.querySelector('header');u.style.bottom='auto';u.style.top=((h?h.getBoundingClientRect().bottom:60)+6)+'px'}else{u.style.top='auto';u.style.bottom=Math.max(10,window.innerHeight-r.top+(document.body.dataset.t=='2'?66:10))+'px'}}}catch(e){}}
+ function pb(){try{const n=document.querySelector('nav');if(!n)return;const r=n.getBoundingClientRect();w.style.bottom=(document.body.classList.contains('kbs')?8:Math.max(10,window.innerHeight-r.top+10))+'px';const u=$('ub');if(u){if((document.body.dataset.t||'0')=='0'){/* v12.2 记一笔：盖在底栏上，不挡保存，单手够得着 */u.style.top='auto';u.style.bottom=Math.max(6,window.innerHeight-r.bottom)+'px';u.style.minHeight=Math.max(48,Math.round(r.height))+'px';u.style.boxSizing='border-box'}else{u.style.minHeight='';u.style.top='auto';u.style.bottom=Math.max(10,window.innerHeight-r.top+(document.body.dataset.t=='2'?66:10))+'px'}}}catch(e){}}
+ /* v12.0 打字时收起底栏，搜索框贴着键盘，结果从顶上看 */
+ const kst=document.createElement('style');kst.textContent='body.kbs>nav{display:none!important}body.kbs #bsw{left:10px;right:10px}';document.head.appendChild(kst);
+ cs.addEventListener('focus',()=>{document.body.classList.add('kbs');pb();setTimeout(pb,300)});
+ cs.addEventListener('blur',()=>{setTimeout(()=>{document.body.classList.remove('kbs');pb();try{lgPos()}catch(e){}},50)});
+ cs.addEventListener('input',()=>{setTimeout(()=>{try{const c=$('clist');if(!c)return;if(!cs.value.trim()){window.scrollTo(0,0);return}const y=c.getBoundingClientRect().top+window.scrollY-(parseInt(getComputedStyle(document.body).paddingTop)||0)-8;window.scrollTo(0,Math.max(0,y))}catch(e){}},0)});
  window.bswPos=pb;setTimeout(pb,0);setTimeout(pb,400);addEventListener('resize',()=>setTimeout(pb,0));
  const og=window.go;window.go=function(i){const r=og.apply(this,arguments);setTimeout(pb,0);return r}}catch(e){}})();
 /* 常送客户 in 记一笔 search */
@@ -1063,6 +1068,47 @@ const orm=window.renderMode;window.renderMode=function(){let pl=g?{l:parseFloat(
  if(!pl){snap();return}{g.style.transition='none';g.style.left=pl.l+'px';g.style.width=pl.w+'px';void g.offsetWidth;
   const L=Math.min(pl.l,z.l),R=Math.max(pl.l+pl.w,z.l+z.w);g.style.transition='left .2s ease-out,width .2s ease-out,transform .2s';g.style.left=L+'px';g.style.width=(R-L)+'px';g.style.transform='scaleY(.8)';
   setTimeout(()=>{g.style.transition='';g.style.transform='';g.style.left=z.l+'px';g.style.width=z.w+'px';setTimeout(()=>{const z2=bx();if(z2&&z2.w){g.style.left=z2.l+'px';g.style.width=z2.w+'px'}g.classList.remove('wb');void g.offsetWidth;g.classList.add('wb')},380)},200)}}
+/* v12.0 手指拖动 */
+let dx=null,dm=0;const keys=['送','自提','美团'];
+f.addEventListener('touchstart',e=>{try{dx=e.touches[0].clientX;dm=0}catch(x){}},{passive:true});
+f.addEventListener('touchmove',e=>{try{if(dx==null)return;const x=e.touches[0].clientX;if(!dm&&Math.abs(x-dx)<8)return;dm=1;ens();const z=bx();if(!z)return;const r=f.getBoundingClientRect(),sp=[...f.querySelectorAll('span')];
+ const mn=sp[0].offsetLeft,mx=sp[sp.length-1].offsetLeft+sp[sp.length-1].offsetWidth-z.w;let l=x-r.left-z.w/2;l=Math.max(mn,Math.min(mx,l));
+ g.style.transition='transform .15s';g.style.transform='scale(1.1,1.06)';g.style.left=l+'px';sp.forEach(t=>{const q=t.getBoundingClientRect();t.style.transform=(x>=q.left&&x<q.right)?'scale(1.15)':''})}catch(x){}},{passive:true});
+f.addEventListener('touchend',e=>{try{if(dx==null)return;const was=dm;dx=null;dm=0;if(!was)return;const x=e.changedTouches[0].clientX,sp=[...f.querySelectorAll('span')];sp.forEach(t=>t.style.transform='');let k=0;sp.forEach((t,j)=>{const q=t.getBoundingClientRect();if(x>=q.left)k=j});
+ g.style.transition='';g.style.transform='';if(keys[k]!=mode)setMode(keys[k]);else snap(),g.classList.remove('wb'),void g.offsetWidth,g.classList.add('wb')}catch(x){try{snap()}catch(y){}}});
+f.addEventListener('touchcancel',()=>{dx=null;dm=0;try{f.querySelectorAll('span').forEach(t=>t.style.transform='');g.style.transform='';snap()}catch(x){}});
 }catch(e){}})()
+</script>
+<script>
+/* v12.3 保存后大数字弹一下（3秒，由大到小） */
+(()=>{try{const st=document.createElement('style');st.textContent=`
+#bpop{position:fixed;left:50%;top:42%;z-index:70;pointer-events:none;transform:translate(-50%,-50%) scale(2.2);opacity:0;min-width:220px;max-width:82vw;text-align:center;padding:16px 26px 14px;border-radius:28px;background:radial-gradient(ellipse at 30% 0%,rgba(255,255,255,.95),rgba(235,250,255,.82) 60%,rgba(215,245,240,.8));border:1.5px solid rgba(255,255,255,.95);box-shadow:0 14px 34px -10px rgba(8,110,140,.35),inset 0 1px 0 #fff;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#0b6f8a}
+#bpop.go{animation:bpin .5s cubic-bezier(.34,1.56,.64,1) forwards}#bpop.out{transition:opacity .4s,transform .4s;opacity:0!important;transform:translate(-50%,-50%) scale(.9)!important}
+@keyframes bpin{0%{opacity:0;transform:translate(-50%,-50%) scale(2.2)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+#bpop b{display:block;font-size:64px;line-height:1.15;font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,#0284c7,#06b6d4 45%,#10b981);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 6px rgba(255,255,255,.95)) drop-shadow(0 3px 8px rgba(6,120,150,.3))}#bpop i{display:block;font-style:normal;font-size:20px;font-weight:800;margin-top:6px;color:#0a7a8f;text-shadow:0 0 6px #fff,0 0 12px #fff}#bpop small{display:block;font-size:16px;font-weight:600;color:#2f6f7e;margin-top:4px;line-height:1.5;text-shadow:0 0 6px #fff,0 0 10px #fff}`;document.head.appendChild(st);
+const el=document.createElement('div');el.id='bpop';document.body.appendChild(el);
+window.bigPop=function(big,mid,sm){try{el.innerHTML='<b></b><i></i><small></small>';el.children[0].textContent=big;el.children[1].textContent=mid||'';el.children[2].textContent=sm||'';el.className='';void el.offsetWidth;el.className='go';clearTimeout(el._a);clearTimeout(el._b);el._a=setTimeout(()=>{el.classList.add('out')},2600);el._b=setTimeout(()=>{el.className=''},3000)}catch(e){}};
+const f=window.saveEntry;if(typeof f!='function')return;
+window.saveEntry=function(){let old=null,eid=0;try{old=new Set(D.entries.map(e=>e.id));eid=+$('eid').value||0}catch(e){}const r=f.apply(this,arguments);
+ try{if(!old||eid||HID)return r;const N=D.entries.filter(e=>!old.has(e.id));if(!N.length)return r;const q=N.reduce((a,e)=>a+e.qty,0),cid=N[0].cust;
+  const items=N.map(e=>{const p=prod(e.prod);return p.name+' × '+e.qty+(p.unit||'桶')}).slice(0,3).join('\n');
+  if(N[0].pay=='水票'){let left='';try{left=tkKnown(cid)?'剩 '+tkLeft(cid)+' 张':'这户已收水票'}catch(x){}const bc=N.reduce((a,e)=>a+(+e.amt||0),0);bigPop('−'+q+' 张','用水票'+(bc>0?' · 补差价 '+m2(bc):'')+(left?' · '+left:''),items)}
+  else{const t=N.reduce((a,e)=>a+(+e.amt||0),0);bigPop(m2(t),N[0].pay+(N[0].pay=='赊账'?'（没收钱）':''),items)}}catch(e){}return r};
+}catch(e){}})();
+/* v12.3 回桶是0：问一下 欠桶 还是 押桶 */
+(()=>{try{const st=document.createElement('style');st.textContent=`#bkq{position:fixed;inset:0;z-index:80;background:rgba(0,30,45,.45);display:none;align-items:flex-end;justify-content:center}
+#bkq>div{width:100%;max-width:520px;background:#fff;border-radius:24px 24px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box}
+#bkq h3{margin:0 0 6px;font-size:21px;color:#073e4f}#bkq p{margin:0 0 16px;color:#54707f;font-size:15px}
+#bkq button{display:block;width:100%;height:54px;border:0;border-radius:16px;font-size:18px;font-weight:800;margin-top:10px}
+#bkq .a{background:#0b7fa6;color:#fff}#bkq .b{background:#fff3d6;color:#9a5b00}#bkq .c{background:#eef4f7;color:#54707f;font-weight:600}`;document.head.appendChild(st);
+const m=document.createElement('div');m.id='bkq';m.innerHTML='<div><h3>空桶没收回？</h3><p></p><button class="a">算欠桶，直接保存</button><button class="b">他交押金（押桶）</button><button class="c">回去改回桶数</button></div>';document.body.appendChild(m);
+let pass=0;const f=window.saveEntry;if(typeof f!='function')return;
+window.saveEntry=function(){try{if(!pass&&!HID&&!LOADERR&&mode=='送'&&!(+$('eid').value)&&(+$('fback').value||0)==0&&!(+$('fdep').value)&&($('fcust').value.trim())){const q=rows().filter(r=>r.qty>0&&isB(prod(r.prod))).reduce((a,r)=>a+r.qty,0);if(q>0){
+  m.querySelector('p').textContent='送了 '+q+' 桶，回桶填的是 0，这 '+q+' 个桶怎么算？';m.style.display='flex';
+  m.querySelector('.a').onclick=()=>{m.style.display='none';pass=1;try{window.saveEntry()}finally{pass=0}};
+  m.querySelector('.b').onclick=()=>{m.style.display='none';const d=$('fdepw');if(d)d.open=true;$('fdep').value=q;try{$('fdep').dispatchEvent(new Event('input'))}catch(e){}setTimeout(()=>{try{$('fdep').scrollIntoView({block:'center'});toast('押了 '+q+' 个桶，押金对的话点保存')}catch(e){}},50)};
+  m.querySelector('.c').onclick=()=>{m.style.display='none';setTimeout(()=>{try{$('fback').focus();$('fback').select()}catch(e){}},50)};
+  return}}}catch(e){}return f.apply(this,arguments)};
+}catch(e){}})();
 </script>
 </body></html>

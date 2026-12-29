@@ -290,6 +290,14 @@ input[type=checkbox]:active::before{width:30px}
 input[type=checkbox]:checked:active::before{left:17px}
 .ck{display:flex!important;align-items:center;gap:8px}
 input[type=checkbox]:focus{box-shadow:inset 0 1px 2px rgba(0,0,0,.08)!important}
+/* v13.0 借鉴: 按钮微缩 / 金额分层 / 弹窗弹性 */
+.btn{transition:transform .28s cubic-bezier(.34,1.6,.5,1),filter .12s}
+.btn:active{transform:scale(.95)!important}
+.sum b.yb{font-size:22px;font-variant-numeric:tabular-nums}
+.sum b .yy{font-size:.78em;margin-right:1px}
+.sum b .yd{font-style:normal;font-size:.78em;opacity:.65}
+@keyframes mUp{0%{transform:translateY(100%)}70%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+#modal .box{animation:mUp .45s ease-out;box-shadow:0 -10px 35px rgba(8,69,87,.15),0 40px 0 #fff}
 </style></head><body data-t="0">
 <header><i class="hi"></i><span id="ttl">记一笔</span><button id="lknow" onclick="lockNow()" title="隐藏数据"><span class="lk1">🔒</span><span class="lk2">🔑</span></button></header>
 <div id="orbs"><i></i><i></i><i></i></div>
@@ -1169,4 +1177,9 @@ try{const t4=document.getElementById('t4');if(t4){const c=document.createElement
 setTimeout(function(){try{if(!localStorage.getItem('wb_guide')&&!LOADERR&&D.customers.length==0&&D.entries.length==0)showGuide()}catch(e){}},0);
 }catch(e){}})();
 </script>
-</body></html>
+<script>
+(function(){var RX=/^¥(-?\d+)\.(\d\d)$/,T=0;
+function fx(){T=0;var bs=document.querySelectorAll('.sum b');for(var i=0;i<bs.length;i++){var b=bs[i];if(b.querySelector('.yy')||getComputedStyle(b).display!='block')continue;var m=RX.exec(b.textContent);if(!m)continue;b.innerHTML='<small class="yy">¥</small>'+m[1]+'<em class="yd">.'+m[2]+'</em>';b.className+=' yb'}}
+function q(){if(!T)T=setTimeout(fx,0)}
+if(window.MutationObserver)new MutationObserver(q).observe(document.body,{childList:true,subtree:true});q()})();
+</script></body></html>

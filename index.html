@@ -161,7 +161,7 @@ body[data-t='0'] header .hi{background-image:url("data:image/svg+xml,%3Csvg xmln
 body[data-t='1'] header .hi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230891b2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7h14M5 12h14M5 17h10'/%3E%3C/svg%3E")}
 body[data-t='2'] header .hi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230891b2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='3.8'/%3E%3Cpath d='M4.5 20c1.4-3.7 4.3-5.6 7.5-5.6s6.1 1.9 7.5 5.6'/%3E%3C/svg%3E")}
 body[data-t='3'] header .hi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230891b2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4v16h16'/%3E%3Cpath d='M7.5 15l3.8-4 3 3 5-6'/%3E%3C/svg%3E")}
-body[data-t='4'] header .hi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230891b2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1'/%3E%3C/svg%3E")}
+body[data-t='4'] header .hi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230891b2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.19%204.62%20L10.51%202.11%20L13.49%202.11%20L13.81%204.62%20L15.94%205.50%20L17.93%203.95%20L20.05%206.07%20L18.50%208.06%20L19.38%2010.19%20L21.89%2010.51%20L21.89%2013.49%20L19.38%2013.81%20L18.50%2015.94%20L20.05%2017.93%20L17.93%2020.05%20L15.94%2018.50%20L13.81%2019.38%20L13.49%2021.89%20L10.51%2021.89%20L10.19%2019.38%20L8.06%2018.50%20L6.07%2020.05%20L3.95%2017.93%20L5.50%2015.94%20L4.62%2013.81%20L2.11%2013.49%20L2.11%2010.51%20L4.62%2010.19%20L5.50%208.06%20L3.95%206.07%20L6.07%203.95%20L8.06%205.50Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
 
 .card,body[data-t] .card{background:var(--gl);border:1px solid rgba(255,255,255,.92);border-radius:20px;box-shadow:var(--gsh)}
 .card::before{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff,rgba(255,255,255,0));pointer-events:none}
@@ -298,6 +298,8 @@ input[type=checkbox]:focus{box-shadow:inset 0 1px 2px rgba(0,0,0,.08)!important}
 .sum b .yd{font-style:normal;font-size:.78em;opacity:.65}
 @keyframes mUp{0%{transform:translateY(100%)}70%{transform:translateY(-8px)}100%{transform:translateY(0)}}
 #modal .box{animation:mUp .45s ease-out;box-shadow:0 -10px 35px rgba(8,69,87,.15),0 40px 0 #fff}
+
+/* v13.1 时间线时间一闪一闪 */@keyframes tmxG{0%,100%{box-shadow:0 0 0 rgba(18,168,154,0);background:rgba(18,168,154,.1)}50%{box-shadow:0 0 8px rgba(18,168,154,.55);background:rgba(18,168,154,.22)}}.tmx{animation:tmxG 2.2s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.tmx{animation:none}}
 </style></head><body data-t="0">
 <header><i class="hi"></i><span id="ttl">记一笔</span><button id="lknow" onclick="lockNow()" title="隐藏数据"><span class="lk1">🔒</span><span class="lk2">🔑</span></button></header>
 <div id="orbs"><i></i><i></i><i></i></div>
@@ -1108,7 +1110,7 @@ const f=window.saveEntry;if(typeof f!='function')return;
 window.saveEntry=function(){let old=null,eid=0;try{old=new Set(D.entries.map(e=>e.id));eid=+$('eid').value||0}catch(e){}const r=f.apply(this,arguments);
  try{if(!old||eid||HID)return r;const N=D.entries.filter(e=>!old.has(e.id));if(!N.length)return r;const q=N.reduce((a,e)=>a+e.qty,0),cid=N[0].cust;
   const items=N.map(e=>{const p=prod(e.prod);return p.name+' × '+e.qty+(p.unit||'桶')}).slice(0,3).join('\n');
-  if(N[0].pay=='水票'){let left='';try{left=tkKnown(cid)?'剩 '+tkLeft(cid)+' 张':'这户已收水票'}catch(x){}const bc=N.reduce((a,e)=>a+(+e.amt||0),0);bigPop('−'+q+' 张','用水票'+(bc>0?' · 补差价 '+m2(bc):'')+(left?' · '+left:''),items)}
+  if(N[0].pay=='水票'){let left='';try{left=tkKnown(cid)?(()=>{const B=tkBy(cid),a=Object.keys(B.L).filter(k=>B.L[k]).map(k=>(prod(+k).name||'?')+' '+B.L[k]+'张');if(B.pool)a.push('不分品种 '+B.pool+'张');return a.length>1?'剩 '+a.join('、'):'剩 '+tkLeft(cid)+' 张'})():'这户已收水票'}catch(x){}const bc=N.reduce((a,e)=>a+(+e.amt||0),0);bigPop('−'+q+' 张','用水票'+(bc>0?' · 补差价 '+m2(bc):'')+(left?' · '+left:''),items)}
   else{const t=N.reduce((a,e)=>a+(+e.amt||0),0);bigPop(m2(t),N[0].pay+(N[0].pay=='赊账'?'（没收钱）':''),items)}}catch(e){}return r};
 }catch(e){}})();
 /* v12.3 回桶是0：问一下 欠桶 还是 押桶 */

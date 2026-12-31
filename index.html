@@ -1261,4 +1261,27 @@ shops.forEach(function(x){var E=D.entries.filter(function(e){return e.cust==x.id
 s+='\n本月合计：'+tq+'桶 '+m2(tot)+'\n';if(h){s+='（钱跟'+cust(h).name+'一起结）\n'}else{var P=D.payments.filter(function(p){return p.date>=a&&(p.cust==id||M.some(function(m){return m.id==p.cust}))});if(P.length)s+='本月已付：'+m2(P.reduce(function(x,p){return x+p.amt},0))+'\n';if(tkLeft(id))s+='水票剩余：'+tkLeft(id)+'张\n';var b=bal(id);s+=b>0?'目前共欠：'+m2(b)+'\n':b<0?'预付余额：'+m2(-b)+'\n':'目前不欠款\n'}s+='谢谢惠顾！';copy(s)}catch(x){return oT.apply(this,arguments)}};
 }catch(e){}})();
 </script>
+<script>
+(function(){
+const st=document.createElement('style');st.textContent=`
+.pfold{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;font-size:17px;font-weight:700;cursor:pointer}
+.pfold em{font-style:normal;font-weight:400;color:#6b8794;font-size:14px;margin-left:6px}
+.pfold i{font-style:normal;transition:transform .25s;color:#6b8794}
+.pfold.on i{transform:rotate(90deg)}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 8px}
+.pt{background:rgba(255,255,255,.65);border:1px solid #d6e6ea;border-radius:12px;padding:9px 10px;cursor:pointer;min-width:0}
+.pt b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt span{font-size:13px;color:#1e6f8c}
+.pt small{display:block;font-size:11px;color:#c62828}
+.poff{font-size:13px;color:#6b8794;padding:6px 2px;cursor:pointer}
+`;document.head.appendChild(st);
+window._pOpen=window._pOpen||0;window._pOff=window._pOff||0;
+const old=renderProds;
+renderProds=function(){old();const on=D.products.filter(p=>p.on),off=D.products.filter(p=>!p.on);
+const T=p=>`<div class="pt" onclick="editProd(${p.id})"><b>${esc(p.name)}</b><span>${m2(p.price)}/${p.unit}</span>${!p.cost&&!HID&&!WM?'<small>没填进价</small>':''}</div>`;
+const card=$('plist').closest('.card');card.querySelector('h3').style.display='none';
+$('plist').innerHTML=`<div class="pfold${_pOpen?' on':''}" onclick="_pOpen=!_pOpen;renderProds()"><span>商品和价格<em>${on.length} 种${off.length?' · 停用 '+off.length:''}</em></span><i>›</i></div>`+(_pOpen?`<div class="pgrid">${on.map(T).join('')}</div>`+(off.length?`<div class="poff" onclick="_pOff=!_pOff;renderProds()">${_pOff?'▾':'▸'} 停用的 ${off.length} 种</div>${_pOff?'<div class="pgrid">'+off.map(T).join('')+'</div>':''}`:''):'');
+card.querySelector('.btn.g').style.display=_pOpen?'':'none'};
+})();
+</script>
 </body></html>

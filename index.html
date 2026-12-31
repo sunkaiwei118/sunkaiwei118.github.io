@@ -372,8 +372,21 @@ function act(c){return !c.lost&&!c.gone}
 function purgeLost(){if(LOADERR)return;const t=new Date(today());let ch=0;D.customers.forEach(c=>{if(c.lost&&!c.gone&&c.lost.date&&(t-new Date(c.lost.date))/864e5>=365){c.gone=today();ch=1}});if(ch)save()}
 setTimeout(()=>{try{purgeLost();renderLost()}catch(e){}},0);
 function revive(cid){const c=cust(cid);if(c&&(c.lost||c.gone)){delete c.lost;delete c.gone}}
-function load(){let raw=null,d=null;try{raw=localStorage.getItem(KEY);d=JSON.parse(raw)}catch(e){}
- if(d&&d.entries){if(d.entries.length||(d.customers||[]).length){try{localStorage.setItem(KEY+'_safe',raw)}catch(e){}}
+function wbFS(){if(window.__wbOff)return null;try{const A=window.Android;return A&&typeof A.readStore=='function'&&typeof A.writeStore=='function'?A:null}catch(e){return null}}
+function wbOk(r){try{const d=r?JSON.parse(r):null;return d&&typeof d=='object'&&Array.isArray(d.entries)?d:null}catch(e){return null}}
+function wbCnt(d){return d?['entries','customers','payments','tickets','deposits','bt'].reduce((s,k)=>s+((d[k]||[]).length||0),0):-1}
+function wbRaw(){let lr=null;const A=wbFS();window.__wbSrc='ls';if(!A){try{lr=localStorage.getItem(KEY)}catch(e){}return lr}
+ let fr=null;try{fr=A.readStore()}catch(e){}if(wbOk(fr)){window.__wbSrc='file';return fr}
+ try{lr=localStorage.getItem(KEY)}catch(e){}
+ let br=null;try{br=typeof A.readStoreBak=='function'?A.readStoreBak():null}catch(e){}
+ const ld=wbOk(lr),bd=wbOk(br);
+ if(!fr&&!bd&&ld){let ok=0;try{if(A.writeStore(lr)){const back=A.readStore();ok=back===lr?1:0}}catch(e){}
+  if(ok){try{localStorage.setItem('wb_mig','1')}catch(e){}window.__wbSrc='mig'}else{window.__wbOff=1;window.__wbSrc='migfail'}return lr}
+ if(!ld&&!bd){if(!fr&&!lr)window.__wbSrc='new';else{window.__wbOff=1;window.__wbSrc='bad'}return lr||fr}
+ let st=0;try{st=localStorage.getItem('wb_lsstale')?1:0}catch(e){}
+ const useB=bd&&(!ld||st||wbCnt(bd)>wbCnt(ld));window.__wbSrc=useB?'bak':'lsfb';if(fr||useB)setTimeout(()=>{try{toast('账本文件读不了，已用备用的账打开')}catch(e){}},900);return useB?br:lr}
+function load(){let raw=null,d=null;try{raw=wbRaw();d=JSON.parse(raw)}catch(e){}
+ if(d&&d.entries){window.__wbN=(d.entries||[]).length;if(d.entries.length||(d.customers||[]).length){try{localStorage.setItem(KEY+'_safe',raw)}catch(e){}try{const A=wbFS();if(A&&A.writeSafe)A.writeSafe(raw)}catch(e){}}
   try{return fix(JSON.parse(raw))}catch(e){LOADERR=1;setTimeout(()=>alert('读取旧账出错：'+e.message+'\n旧账没动，请截图发给开发者，先别记新账。'),500);d.deposits=d.deposits||[];d.tickets=d.tickets||[];d.bt=d.bt||[];d.payments=d.payments||[];d.customers=d.customers||[];d.products=d.products||[];d.tk=d.tk||{buy:10,gift:1,price:0};return d}}
  return{nid:100,depPer:30,deposits:[],tickets:[],bt:[],tk:{buy:10,gift:1,price:0,tiers:[[10,1]]},customers:[],entries:[],payments:[],products:[
  {id:1,name:'桶装水18.9L',unit:'桶',price:15,on:1},{id:2,name:'农夫山泉550ml整箱',unit:'箱',price:30,on:1},
@@ -382,8 +395,8 @@ function mergeAdj(d,cid,pid){const A=d.tickets.filter(t=>t.cust==cid&&t.method==
 function clean(v,k){const NUMK=clean.K||(clean.K=new Set(['id','cust','prod','qty','price','amt','n','gift','back','cost','pick','mt','nid','depPer','mtRate','buy','on','once','w','fl','r1','r2','meal','off','lend','jsj','tko','hq']));if(Array.isArray(v))return v.map(x=>clean(x));if(v&&typeof v=='object'){const o={};Object.keys(v).forEach(kk=>{if(/[<>"'`\\]/.test(kk))return;o[kk]=clean(v[kk],kk)});return o}if(NUMK.has(k)&&v!==null&&v!==undefined&&v!==''){const x=+v;return isFinite(x)?x:0}if(typeof v=='string')return v.replace(/[<>"'`\\]/g,'');if(typeof v=='number'&&!isFinite(v))return 0;return v}
 function fix(d){d=clean(d);d.deposits=d.deposits||[];d.depPer=d.depPer??30;d.tickets=d.tickets||[];d.bt=d.bt||[];d.tk=d.tk||{buy:10,gift:1,price:0};d.mtRate=d.mtRate??0;d.workers=d.workers||[];d.att=d.att||{};d.meal=d.meal??10;if(!d.tkp&&d.customers){d.tkp=1;d.tickets.forEach(t=>{if(t.prod==null){const p=tkPd(d,t.cust);if(p)t.prod=p}})}if(!d.adjm&&d.tickets){d.adjm=1;const K={};d.tickets.forEach(t=>{if(t.method=='调整')K[t.cust+'_'+(t.prod||0)]=[t.cust,t.prod||0]});Object.values(K).forEach(([c,p])=>mergeAdj(d,c,p))}return d}
 function tkPd(d,cid){const T=d.tickets.filter(t=>t.cust==cid&&t.prod);if(T.length)return T[T.length-1].prod;const E=d.entries.filter(e=>e.cust==cid).sort((a,b)=>(a.date||'').localeCompare(b.date||''));const eu=E.filter(e=>e.pay=='水票');if(eu.length)return eu[eu.length-1].prod;const c=d.customers.find(x=>x.id==cid);if(c&&c.prod)return c.prod;if(E.length)return E[E.length-1].prod;return 0}
-function save(){setTimeout(rTday,0);if(HID){alert('数据隐藏中，这次没保存。\n点顶上🔑输密码显示后再记。');return}if(LOADERR){alert('旧账读取出错，这次没保存，免得覆盖旧账。');return}try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.entries&&o.entries.length>5&&D.entries.length==0&&(D.customers||[]).length==0){alert('检测到要把有账的数据清空，已拦下。');return}}catch(e){}localStorage.setItem(KEY,JSON.stringify(D))}
-function safeRestore(){const r=localStorage.getItem(KEY+'_safe');if(!r)return alert('没有找到更新前的账');let d;try{d=JSON.parse(r)}catch(e){return alert('备份损坏')}if(!confirm('找到更新前的账：'+(d.customers||[]).length+'个客户，'+d.entries.length+'条记录。恢复成它？现在的账会被覆盖。'))return;LOADERR=0;D=fix(d);save();toast('已找回');resetForm();go(0)}
+function save(){setTimeout(rTday,0);if(HID){alert('数据隐藏中，这次没保存。\n点顶上🔑输密码显示后再记。');return}if(LOADERR){alert('旧账读取出错，这次没保存，免得覆盖旧账。');return}const A=wbFS();if(A){if((window.__wbN||0)>5&&D.entries.length==0&&(D.customers||[]).length==0){alert('检测到要把有账的数据清空，已拦下。');return}const t=JSON.stringify(D);let fok=false;try{fok=!!A.writeStore(t)}catch(e){}let lok=false;try{localStorage.setItem(KEY,t);lok=true;try{localStorage.removeItem('wb_lsstale')}catch(e){}}catch(e){try{localStorage.setItem('wb_lsstale','1')}catch(e2){}}if(fok||lok)window.__wbN=D.entries.length;if(!fok&&!window.__wbWarn){window.__wbWarn=1;setTimeout(()=>alert(lok?'账本文件这次没写进去，已先存到备用位置。\n请到设置→导出和备份里备份一次。':'这次没保存成功！手机存储可能满了。\n请清理一下手机空间，再到设置→导出和备份里备份一次。'),0)}return}try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.entries&&o.entries.length>5&&D.entries.length==0&&(D.customers||[]).length==0){alert('检测到要把有账的数据清空，已拦下。');return}}catch(e){}localStorage.setItem(KEY,JSON.stringify(D))}
+function safeRestore(){let r=null;try{const A=wbFS();if(A&&A.readSafe)r=A.readSafe()}catch(e){}if(!wbOk(r))r=localStorage.getItem(KEY+'_safe');if(!r)return alert('没有找到更新前的账');let d;try{d=JSON.parse(r)}catch(e){return alert('备份损坏')}if(!confirm('找到更新前的账：'+(d.customers||[]).length+'个客户，'+d.entries.length+'条记录。恢复成它？现在的账会被覆盖。'))return;LOADERR=0;D=fix(d);save();toast('已找回');resetForm();go(0)}
 const $=id=>document.getElementById(id);
 const nid=()=>++D.nid;
 const m2=n=>HID?'¥--':'¥'+(Math.round(n*100)/100).toFixed(2);
